@@ -3,99 +3,269 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catálogo de Exámenes Clínicos</title>
+    <title>Sistema de Gestión de Laboratorio Clínico</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f4f7f6; padding: 20px; color: #333; }
-        .container { max-width: 1100px; margin: 0 auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
-        h1 { color: #2c3e50; margin-bottom: 20px; font-size: 24px; text-align: center; }
-        .search-box { width: 100%; padding: 12px 15px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; outline: none; }
-        .search-box:focus { border-color: #3498db; }
+        body { background-color: #f0f4f8; color: #333; }
+        
+        /* Layout Principal */
+        header { background: #1a365d; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .user-badge { background: #2b6cb0; padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: 500; }
+        
+        .nav-tabs { background: #2d3748; display: flex; padding: 0 30px; gap: 10px; }
+        .tab-btn { background: transparent; color: #cbd5e0; border: none; padding: 12px 20px; cursor: pointer; font-size: 15px; font-weight: 600; border-bottom: 3px solid transparent; transition: 0.2s; }
+        .tab-btn.active { color: white; border-bottom-color: #4299e1; background: rgba(255,255,255,0.05); }
+
+        .container { max-width: 1200px; margin: 25px auto; padding: 0 20px; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        /* Grid Layout para Cotizador */
+        .grid-cotizador { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        
+        h2 { color: #2c3e50; font-size: 20px; margin-bottom: 15px; border-bottom: 2px solid #edf2f7; padding-bottom: 8px; }
+        .search-box { width: 100%; padding: 10px 14px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 15px; margin-bottom: 15px; }
+
+        /* Tablas */
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ddd; font-size: 14px; }
-        th { background-color: #3498db; color: white; font-weight: 600; }
-        tr:hover { background-color: #f1f1f1; }
-        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; background: #e0e0e0; color: #333; }
+        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #edf2f7; color: #4a5568; font-weight: 600; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; background: #e2e8f0; color: #4a5568; }
         .price { color: #27ae60; font-weight: bold; }
+
+        /* Botones */
+        .btn { background: #3182ce; color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .btn:hover { background: #2b6cb0; }
+        .btn-success { background: #38a169; width: 100%; padding: 12px; font-size: 16px; margin-top: 15px; }
+        .btn-danger { background: #e53e3e; padding: 4px 8px; }
+
+        /* Carrito / Resumen */
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px; }
+        .summary-total { font-size: 18px; font-weight: bold; border-top: 2px solid #e2e8f0; pt: 10px; margin-top: 10px; padding-top: 10px; }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h1>🔬 Catálogo de Exámenes de Laboratorio</h1>
-        
-        <!-- Filtro de búsqueda en tiempo real -->
-        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Buscar examen por nombre...">
+    <!-- Header / Control de Sesión -->
+    <header>
+        <div>
+            <h1 style="font-size: 20px;">🧪 Sistema de Laboratorio Clínico</h1>
+        </div>
+        <div class="user-badge" id="userInfo">
+            👤 Usuario: <b>Cliente / Paciente</b> | Plan: <b>Estándar</b>
+        </div>
+    </header>
 
-        <!-- Tabla de resultados -->
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Examen</th>
-                    <th>Tubo</th>
-                    <th>Muestra</th>
-                    <th>Condición</th>
-                    <th>Tiempo</th>
-                    <th>Precio</th>
-                </tr>
-            </thead>
-            <tbody id="examenesTable">
-                <tr>
-                    <td colspan="7" style="text-align: center;">Cargando exámenes...</td>
-                </tr>
-            </tbody>
-        </table>
+    <!-- Navegación por Módulos -->
+    <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="cambiarVista('cotizador')">📋 Catálogo y Cotizaciones</button>
+        <button class="tab-btn" onclick="cambiarVista('solicitudes')">🔬 Solicitudes y Trazabilidad</button>
+        <button class="tab-btn" onclick="cambiarVista('incidencias')">⚠️ Incidencias</button>
+    </nav>
+
+    <div class="container">
+
+        <!-- VISTA 1: CATÁLOGO Y COTIZACIONES -->
+        <section id="cotizador" class="view-section active">
+            <div class="grid-cotizador">
+                
+                <!-- Columna Izquierda: Lista de Exámenes -->
+                <div class="card">
+                    <h2>🔬 Exámenes Disponibles</h2>
+                    <input type="text" id="searchInput" class="search-box" placeholder="🔍 Buscar por nombre de examen...">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Examen</th>
+                                <th>Muestra</th>
+                                <th>Condición</th>
+                                <th>Precio Base</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="examenesTable">
+                            <tr><td colspan="5" style="text-align:center;">Cargando catálogo...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Columna Derecha: Detalle de Cotización -->
+                <div class="card">
+                    <h2>📑 Resumen de Cotización</h2>
+                    <div id="detalleCotizacion">
+                        <p style="color: #718096; font-size: 14px; text-align: center;">No has agregado exámenes a la cotización.</p>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <div class="summary-item">
+                            <span>Subtotal:</span>
+                            <span id="subtotalMonto">S/ 0.00</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Descuento (Plan):</span>
+                            <span id="descuentoMonto" style="color: #e53e3e;">- S/ 0.00</span>
+                        </div>
+                        <div class="summary-item summary-total">
+                            <span>Total Estimado:</span>
+                            <span id="totalMonto" class="price">S/ 0.00</span>
+                        </div>
+                        <button class="btn btn-success" onclick="generarSolicitud()">Generar Solicitud de Análisis</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- VISTA 2: SOLICITUDES Y TRAZABILIDAD -->
+        <section id="solicitudes" class="view-section">
+            <div class="card">
+                <h2>📊 Solicitudes de Análisis y Seguimiento de Etapas</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>N° Solicitud</th>
+                            <th>Cotización ID</th>
+                            <th>Estado Trazabilidad</th>
+                            <th>Última Etapa</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="solicitudesTable">
+                        <tr>
+                            <td><b>SOL-001</b></td>
+                            <td>COT-102</td>
+                            <td><span class="badge" style="background: #feebc8; color: #7b341e;">En Proceso</span></td>
+                            <td>Recepción de Muestra Registrada</td>
+                            <td><button class="btn">Ver Detalle</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- VISTA 3: INCIDENCIAS -->
+        <section id="incidencias" class="view-section">
+            <div class="card">
+                <h2>⚠️ Reporte de Incidencias</h2>
+                <p style="margin-bottom: 15px; color: #4a5568;">Registra observaciones respecto a muestras, pagos o retrasos en trazabilidad.</p>
+                <button class="btn">➕ Registrar Nueva Incidencia</button>
+            </div>
+        </section>
+
     </div>
 
     <script>
         let todosLosExamenes = [];
+        let carrito = [];
 
-        // 1. Función para consumir la API de Node.js
+        // Cambiar entre pestañas
+        function cambiarVista(vistaId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(vistaId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Cargar datos desde la API Express
         async function cargarExamenes() {
             try {
                 const response = await fetch('http://localhost:3000/api/examenes');
                 todosLosExamenes = await response.json();
                 renderizarTabla(todosLosExamenes);
             } catch (error) {
-                console.error('Error al cargar exámenes:', error);
-                document.getElementById('examenesTable').innerHTML = `
-                    <tr><td colspan="7" style="text-align: center; color: red;">❌ Error al conectar con el servidor Backend.</td></tr>
-                `;
+                console.error('Error al conectar:', error);
+                document.getElementById('examenesTable').innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Error conectando con el servidor backend Node.js.</td></tr>`;
             }
         }
 
-        // 2. Función para renderizar filas en el HTML
+        // Renderizar catálogo
         function renderizarTabla(examenes) {
             const tbody = document.getElementById('examenesTable');
-            if (examenes.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No se encontraron exámenes.</td></tr>';
-                return;
-            }
-
             tbody.innerHTML = examenes.map(item => `
                 <tr>
-                    <td><b>${item.id}</b></td>
-                    <td>${item.nombre_examen}</td>
-                    <td><span class="badge">${item.tubo_muestra || 'N/A'}</span></td>
-                    <td>${item.tipo_muestra || 'N/A'}</td>
-                    <td>${item.condicion_muestra || 'N/A'}</td>
-                    <td>${item.tiempo_resultado || 'N/A'}</td>
+                    <td><b>${item.nombre_examen}</b></td>
+                    <td><span class="badge">${item.tipo_muestra || 'N/A'}</span></td>
+                    <td>${item.condicion_muestra || 'No requiere'}</td>
                     <td class="price">S/ ${parseFloat(item.precio_base).toFixed(2)}</td>
+                    <td>
+                        <button class="btn" onclick="agregarACotizacion(${item.id})">➕ Agregar</button>
+                    </td>
                 </tr>
             `).join('');
         }
 
-        // 3. Búsqueda en tiempo real
+        // Agregar examen al carrito/cotización
+        function agregarACotizacion(id) {
+            const examen = todosLosExamenes.find(e => e.id === id);
+            if (examen && !carrito.some(item => item.id === id)) {
+                carrito.push(examen);
+                actualizarCotizacion();
+            }
+        }
+
+        // Remover examen
+        function removerDeCotizacion(id) {
+            carrito = carrito.filter(item => item.id !== id);
+            actualizarCotizacion();
+        }
+
+        // Recalcular subtotal, descuento y total
+        function actualizarCotizacion() {
+            const contenedor = document.getElementById('detalleCotizacion');
+            
+            if (carrito.length === 0) {
+                contenedor.innerHTML = `<p style="color: #718096; font-size: 14px; text-align: center;">No has agregado exámenes a la cotización.</p>`;
+                document.getElementById('subtotalMonto').innerText = 'S/ 0.00';
+                document.getElementById('descuentoMonto').innerText = '- S/ 0.00';
+                document.getElementById('totalMonto').innerText = 'S/ 0.00';
+                return;
+            }
+
+            let subtotal = 0;
+            contenedor.innerHTML = carrito.map(item => {
+                const precio = parseFloat(item.precio_base);
+                subtotal += precio;
+                return `
+                    <div style="display:flex; justify-between; align-items:center; margin-bottom: 8px; font-size: 13px;">
+                        <span>${item.nombre_examen}</span>
+                        <div>
+                            <span class="price">S/ ${precio.toFixed(2)}</span>
+                            <button class="btn btn-danger" onclick="removerDeCotizacion(${item.id})">✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Simulación de descuento por PLAN
+            const descuento = subtotal * 0.10; // 10% descuento
+            const total = subtotal - descuento;
+
+            document.getElementById('subtotalMonto').innerText = `S/ ${subtotal.toFixed(2)}`;
+            document.getElementById('descuentoMonto').innerText = `- S/ ${descuento.toFixed(2)}`;
+            document.getElementById('totalMonto').innerText = `S/ ${total.toFixed(2)}`;
+        }
+
+        // Búsqueda en tiempo real
         document.getElementById('searchInput').addEventListener('input', (e) => {
-            const busqueda = e.target.value.toLowerCase();
-            const filtrados = todosLosExamenes.filter(item => 
-                item.nombre_examen.toLowerCase().includes(busqueda)
-            );
+            const query = e.target.value.toLowerCase();
+            const filtrados = todosLosExamenes.filter(item => item.nombre_examen.toLowerCase().includes(query));
             renderizarTabla(filtrados);
         });
 
-        // Inicializar al cargar la página
+        function generarSolicitud() {
+            if (carrito.length === 0) {
+                alert('Debe agregar al menos un examen a la cotización.');
+                return;
+            }
+            alert('✅ Cotización registrada exitosamente. Se ha generado la Solicitud de Análisis.');
+            carrito = [];
+            actualizarCotizacion();
+            cambiarVista('solicitudes');
+        }
+
+        // Cargar al iniciar
         cargarExamenes();
     </script>
 </body>
